@@ -1,0 +1,47 @@
+sources:
+  - name: demo_src
+    description: Daten Flugverkehr
+    tables:
+      - name: aircrafts
+        description: Flugzeuge
+        columns:
+          - name: aircraft_code
+          - name: model 
+          - name: range
+      - name: airports
+        description: Flughäfen
+        columns:
+          - name: airport_code
+          - name: airport_name
+          - name: city
+          - name: coordinates
+          - name: timezone
+      - name: seats
+        description: Sitzplätze im Flugzeug
+        columns:
+          - name: aircraft_code
+          - name: seat_no
+          - name: fare_conditions
+      - name: bookings
+        config:
+          # source.table.config.freshness overrides source.config.freshness
+          freshness: 
+            warn_after:
+              count: 6
+              period: hour
+            error_after:
+              count: 10000
+              period: day
+            filter: current_timestamp::date - book_date::date < 30000
+          # changed to config in v1.10
+          loaded_at_field: book_date::timestamp
+          # or use loaded_at_query in v1.10 or higher. Should not be used if loaded_at_field is defined
+          # loaded_at_query: <sql_expression>
+        description: Unsere Buchungen
+        columns:
+          - name: book_ref
+          - name: book_date
+          - name: total_amount
+      
+
+       
